@@ -1,0 +1,126 @@
+#学生成绩管理系统
+#功能：
+#添加学生成绩
+#查询成绩
+#计算平均分
+#显示最高分和最低分
+import json
+try:
+    with open('score_system.json', 'r', encoding='utf-8') as f:
+        score_system = json.load(f)
+except FileNotFoundError:
+    score_system = {}
+except (FileNotFoundError, json.JSONDecodeError):
+    score_system = {}
+def input_score():
+    while True:
+        try:
+            return float(input("TA的成绩是"))
+        except ValueError:
+            print("无效输入，请输入数字")
+def add_score():
+    name = input("你要添加谁的成绩：")
+    score = input_score()
+    score_system[name] = score
+    print(f"目前的系统储存为：{score_system}")
+
+def delete_score():
+    name = input("你要删除谁的成绩：")
+    if name in score_system:
+        del score_system[name]
+        print(f"{name}的成绩删除成功！")
+        print(f"目前的系统储存为：{score_system}")
+    else:
+        print("该同学成绩不在系统内")
+
+def change_score():
+    name = input("你要修改谁的成绩：")
+    if name in score_system:
+        score = input_score()
+        score_system[name] = score
+        print(f"目前的系统储存为：{score_system}")
+    else:
+        print("该同学成绩不在系统内")
+
+def query_score():
+    name = input("你要查询谁的成绩？")
+    if name in score_system:
+        print(f"{name}的成绩为{score_system[name]}")
+    else:
+        print("该同学成绩不在系统内")
+
+def average_score():
+    if not score_system:
+        print("班级平均分为0")
+        return
+
+    total = sum(score_system.values())
+    print(f"班级平均分为{total / len(score_system)}")
+
+
+def max_min_score():
+    if not score_system:
+        print("暂无数据")
+        return
+
+    max_subject = max(score_system, key=score_system.get)
+    max_score = score_system[max_subject]
+    min_subject = min(score_system, key=score_system.get)
+    min_score = score_system[min_subject]
+    print(f"""最高分：{max_subject}:{max_score}
+最低分：{min_subject}:{min_score}""")
+
+
+def rank_score():
+    if not score_system:
+        print("暂无数据")
+        return
+
+    sorted_score_system = sorted(score_system.items(), key=lambda x: x[1], reverse=True)
+    for rank, (name, score) in enumerate(sorted_score_system,start=1):
+        print(f"第{rank}名 {name}:{score}")
+
+def show_all():
+    if not score_system:
+        print("暂无数据")
+        return
+
+    for name, score in score_system.items():
+        print(f"{name}: {score}")
+
+while True:
+    user_input = input("""这是学生成绩管理系统
+    输入“1“录入成绩
+    输入“2”删除成绩
+    输入“3”修改成绩
+    输入“4”查询成绩
+    输入“5”计算平均分
+    输入“6”显示最高分和最低分
+    输入“7”显示排行榜
+    输入“8”显示所有学生
+    输入“q"退出""")
+    if user_input == "q":
+        with open('score_system.json','w',encoding='utf-8') as f:
+            json.dump(score_system, f, ensure_ascii=False, indent=2)
+        break
+    elif user_input == "1":
+        add_score()
+    elif user_input == "2":
+        delete_score()
+    elif user_input == "3":
+        change_score()
+    elif user_input == "4":
+        query_score()
+    elif user_input == "5":
+        average_score()
+    elif user_input == "6":
+        max_min_score()
+    elif user_input == "7":
+        rank_score()
+    elif user_input == "8":
+        show_all()
+    else:
+        print("请输入正确的指令")
+
+
+
