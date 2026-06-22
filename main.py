@@ -1,9 +1,3 @@
-#学生成绩管理系统
-#功能：
-#添加学生成绩
-#查询成绩
-#计算平均分
-#显示最高分和最低分
 import json
 try:
     with open('score_system.json', 'r', encoding='utf-8') as f:
@@ -15,7 +9,11 @@ except (FileNotFoundError, json.JSONDecodeError):
 def input_score():
     while True:
         try:
-            return float(input("TA的成绩是"))
+            score = float(input("TA的成绩是"))
+            if 0 <= score <= 100:
+                return score
+            print("请输入正确的成绩（0~100）")
+
         except ValueError:
             print("无效输入，请输入数字")
 def add_score():
@@ -88,6 +86,28 @@ def show_all():
     for name, score in score_system.items():
         print(f"{name}: {score}")
 
+def grade_classification():
+    excellent = 0
+    good = 0
+    passing = 0
+    fail = 0
+    if not score_system:
+        print("暂无数据")
+        return
+    for score in score_system.values():
+        if score >= 90:
+            excellent += 1
+        elif 80 <= score <90:
+            good += 1
+        elif 60 <= score <80:
+            passing += 1
+        else:
+            fail += 1
+    print(f"""优秀：{excellent}人
+良好：{good}人
+及格：{passing}人
+不及格：{fail}人""")
+
 while True:
     user_input = input("""这是学生成绩管理系统
     输入“1“录入成绩
@@ -98,6 +118,7 @@ while True:
     输入“6”显示最高分和最低分
     输入“7”显示排行榜
     输入“8”显示所有学生
+    输入“9”显示成绩等级统计
     输入“q"退出""")
     if user_input == "q":
         with open('score_system.json','w',encoding='utf-8') as f:
@@ -119,6 +140,8 @@ while True:
         rank_score()
     elif user_input == "8":
         show_all()
+    elif user_input == "9":
+        grade_classification()
     else:
         print("请输入正确的指令")
 
