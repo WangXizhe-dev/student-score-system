@@ -2,8 +2,6 @@ import json
 try:
     with open('score_system.json', 'r', encoding='utf-8') as f:
         score_system = json.load(f)
-except FileNotFoundError:
-    score_system = {}
 except (FileNotFoundError, json.JSONDecodeError):
     score_system = {}
 def input_score():
@@ -47,27 +45,29 @@ def query_score():
     else:
         print("该同学成绩不在系统内")
 
-def average_score():
+def get_average_score():
     if not score_system:
-        print("班级平均分为0")
-        return
-
+        return 0
     total = sum(score_system.values())
-    print(f"班级平均分为{total / len(score_system)}")
+    return total / len(score_system)
 
+def show_average_score():
+    print(f"班级平均分为{get_average_score()}")
 
-def max_min_score():
+def get_max_min_score():
+    max_name = max(score_system, key=score_system.get)
+    max_score = score_system[max_name]
+    min_name = min(score_system, key=score_system.get)
+    min_score = score_system[min_name]
+    return (max_name, max_score, min_name, min_score)
+
+def show_max_min_score():
     if not score_system:
         print("暂无数据")
         return
-
-    max_subject = max(score_system, key=score_system.get)
-    max_score = score_system[max_subject]
-    min_subject = min(score_system, key=score_system.get)
-    min_score = score_system[min_subject]
-    print(f"""最高分：{max_subject}:{max_score}
-最低分：{min_subject}:{min_score}""")
-
+    max_name, max_score, min_name, min_score = get_max_min_score()
+    print(f"""最高分：{max_name}:{max_score}
+最低分：{min_name}:{min_score}""")
 
 def rank_score():
     if not score_system:
@@ -119,6 +119,18 @@ def keyword_search():
     if n == 0:
         print("没有匹配的学生")
 
+def report_export():
+    if not score_system:
+        print("暂无数据")
+        return
+    with open("report.txt","w",encoding="utf-8") as file:
+        max_name, max_score, min_name, min_score = get_max_min_score()
+        file.write(f"""班级人数：{len(score_system)}
+平均分：{get_average_score()}
+最高分：{max_name}：{max_score}
+最低分：{min_name}：{min_score}""")
+    print("已导出")
+
 while True:
     user_input = input("""这是学生成绩管理系统
     输入“1“录入成绩
@@ -131,6 +143,7 @@ while True:
     输入“8”显示所有学生
     输入“9”显示成绩等级统计
     输入“10”学生姓名关键词搜索
+    输入“11”导出成绩报告
     输入“q"退出""")
     if user_input == "q":
         with open('score_system.json','w',encoding='utf-8') as f:
@@ -145,9 +158,9 @@ while True:
     elif user_input == "4":
         query_score()
     elif user_input == "5":
-        average_score()
+        show_average_score()
     elif user_input == "6":
-        max_min_score()
+        show_max_min_score()
     elif user_input == "7":
         rank_score()
     elif user_input == "8":
@@ -156,6 +169,8 @@ while True:
         grade_classification()
     elif user_input == "10":
         keyword_search()
+    elif user_input == "11":
+        report_export()
     else:
         print("请输入正确的指令")
 
