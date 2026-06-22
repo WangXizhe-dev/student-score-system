@@ -108,6 +108,17 @@ def grade_classification():
 及格：{passing}人
 不及格：{fail}人""")
 
+def keyword_search():
+    keyword = input("请输入学生姓名的关键词")
+    n = 0
+    print("搜索结果：")
+    for name in score_system.keys():
+        if keyword in name:
+            n += 1
+            print(f"{n}.{name}")
+    if n == 0:
+        print("没有匹配的学生")
+
 while True:
     user_input = input("""这是学生成绩管理系统
     输入“1“录入成绩
@@ -119,6 +130,7 @@ while True:
     输入“7”显示排行榜
     输入“8”显示所有学生
     输入“9”显示成绩等级统计
+    输入“10”学生姓名关键词搜索
     输入“q"退出""")
     if user_input == "q":
         with open('score_system.json','w',encoding='utf-8') as f:
@@ -142,6 +154,8 @@ while True:
         show_all()
     elif user_input == "9":
         grade_classification()
+    elif user_input == "10":
+        keyword_search()
     else:
         print("请输入正确的指令")
 
